@@ -146,6 +146,13 @@
   .hero .lede{max-width:620px;margin:26px auto 0;font-size:18px;color:var(--ink-dim);font-weight:300}
   .hero .lede em{color:var(--ink);font-family:"Cormorant Garamond",serif;font-size:21px}
   .hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:36px;position:relative;z-index:2}
+  .btn[hidden]{display:none !important}
+  .install-overlay{position:fixed;inset:0;z-index:120;background:rgba(3,6,5,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .install-overlay[hidden]{display:none}
+  .install-card{background:var(--panel);border:1px solid rgba(201,168,106,.35);border-radius:18px;max-width:430px;width:100%;padding:30px 28px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .install-card h3{font-size:26px;color:var(--ink);margin-bottom:14px}
+  .install-card p{color:var(--ink-dim);font-weight:300;font-size:16px;line-height:1.55;margin:0 0 10px}
+  .install-card .btn{margin-top:12px}
   .btn{
     display:inline-flex;align-items:center;gap:10px;padding:13px 26px;border-radius:99px;
     font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;min-height:48px;
@@ -576,6 +583,7 @@
     <a class="btn btn-solid" href="#universo">Entrar en el universo</a>
     <button class="btn btn-ghost" id="heroPlay" type="button">▶ Escuchar el álbum aquí</button>
     <a class="btn btn-ghost btn-spotify" href="#spotifyUnico">Escuchar en Spotify</a>
+    <button class="btn btn-ghost" id="installBtn" type="button" hidden>Añadir a tu pantalla de inicio</button>
   </div>
   <p class="hero-scroll">Desciende por las raíces</p>
 </section>
@@ -1165,7 +1173,45 @@ function togglePlay(){
 audio.addEventListener("play", function(){ playing = true; setPlayUI(); });
 var lastCountedSrc = "";
 audio.addEventListener("play", function(){
-  /* GoatCounter: una escucha por tema. Solo cuenta cuando cambia el
+  /* Botón de instalación (pantalla de inicio / escritorio).
+   Nada automático: el botón espera en la página y solo actúa si el
+   visitante lo toca. Si la app ya está instalada, no se muestra. */
+(function(){
+  var btn = document.getElementById("installBtn");
+  var panel = document.getElementById("installPanel");
+  var closeBtn = document.getElementById("installClose");
+  if(!btn) return;
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if(standalone) return;
+  var deferred = null;
+  var ua = window.navigator.userAgent || "";
+  var isIOS = /iphone|ipad|ipod/i.test(ua);
+  var isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){
+    deferred = null;
+    btn.hidden = true;
+    if(panel) panel.hidden = true;
+  });
+  if(isIOS && isSafari) btn.hidden = false;
+  btn.addEventListener("click", function(){
+    if(deferred){
+      var d = deferred;
+      d.prompt();
+      if(d.userChoice && d.userChoice.then) d.userChoice.then(function(){ deferred = null; btn.hidden = true; }, function(){ deferred = null; });
+    } else if(panel){
+      panel.hidden = false;
+    }
+  });
+  if(closeBtn) closeBtn.addEventListener("click", function(){ panel.hidden = true; });
+  if(panel) panel.addEventListener("click", function(e){ if(e.target === panel) panel.hidden = true; });
+})();
+
+/* GoatCounter: una escucha por tema. Solo cuenta cuando cambia el
      src (tema nuevo seleccionado); reanudar tras una pausa no duplica. */
   var srcNow = audio.currentSrc || "";
   if(!srcNow || srcNow === lastCountedSrc) return;
@@ -1428,6 +1474,14 @@ if(!location.hash){
   });
 })();
 </script>
+<div class="install-overlay" id="installPanel" hidden>
+  <div class="install-card">
+    <h3>Añadir a tu pantalla de inicio</h3>
+    <p>1. Toca el icono de compartir de Safari.</p>
+    <p>2. Elige «Añadir a pantalla de inicio».</p>
+    <button class="btn btn-solid" id="installClose" type="button">Entendido</button>
+  </div>
+</div>
 <script data-goatcounter="https://inedit.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
