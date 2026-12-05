@@ -1,0 +1,11 @@
+{
+  "name": "Ancestralia — Javier Rubio",
+  "short_name": "Ancestralia",
+  "display": "standalone",
+  "background_color": "#060d0c",
+  "theme_color": "#060d0c",
+  "icons": [
+    { "src": "favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
