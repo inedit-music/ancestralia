@@ -6,7 +6,15 @@
 <meta name="color-scheme" content="dark" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="description" content="Ancestralia, de Javier Rubio: una instalación web interactiva para recorrer, escuchar y descubrir un álbum de doce composiciones sobre raíces, migraciones y encuentros." />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#060d0c" />
+<meta property="og:title" content="Ancestralia — Javier Rubio" />
+<meta property="og:description" content="Ancestralia, de Javier Rubio: una instalación web interactiva para recorrer, escuchar y descubrir un álbum de doce composiciones sobre raíces, migraciones y encuentros." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://inedit-music.github.io/ancestralia/" />
+<meta property="og:image" content="https://inedit-music.github.io/ancestralia/assets/portada.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/webp" href="icon.webp" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <title>Ancestralia — Javier Rubio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +28,7 @@
     --panel2:#101f1a;
     --ink:#ece2cb;
     --ink-dim:#b9ac8f;
-    --ink-faint:#8a7f68;
+    --ink-faint:#968b74;
     --gold:#c9a86a;
     --gold-bright:#e8c987;
     --teal:#57c7b2;
@@ -384,6 +392,8 @@
   }
   .c-field textarea{min-height:150px;resize:vertical}
   .c-field input:focus,.c-field textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,.18)}
+  a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  input[type="range"].vol:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
   .c-hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
   .contact-send{margin-top:4px}
   .contact-send[disabled]{opacity:.55;cursor:wait;transform:none}
@@ -521,7 +531,7 @@
 
 <header class="topbar">
   <a class="brand" href="#inicio">
-    <img src="assets/emblema-header.png" alt="Emblema de Ancestralia: árbol de la vida y doble hélice de ADN" />
+    <img src="assets/emblema-header.webp" width="512" height="511" alt="Emblema de Ancestralia: árbol de la vida y doble hélice de ADN" />
     <span>Ancestralia<small>Javier Rubio</small></span>
   </a>
   <nav class="main" aria-label="Secciones">
@@ -554,7 +564,7 @@
     <div class="emblem-glow" aria-hidden="true"></div>
     <div class="emblem-ring r1" aria-hidden="true"></div>
     <div class="emblem-ring r2" aria-hidden="true"></div>
-    <img class="hero-emblem" src="assets/emblema-hero.webp" alt="Emblema oficial de Ancestralia: el árbol de la vida cuyo tronco es una doble hélice de ADN, integrado sobre el fondo oscuro de la instalación" />
+    <img class="hero-emblem" width="1400" height="1400" src="assets/emblema-hero.webp" alt="Emblema oficial de Ancestralia: el árbol de la vida cuyo tronco es una doble hélice de ADN, integrado sobre el fondo oscuro de la instalación" />
   </div>
   <h1>Ancestralia</h1>
   <p class="author">Un álbum de Javier Rubio</p>
@@ -577,7 +587,7 @@
       <div class="rule"></div>
     </div>
     <div class="universe-stage">
-      <img class="uni-bg" src="assets/arbol-helice.webp" alt="" aria-hidden="true" />
+      <img class="uni-bg" src="assets/arbol-helice.webp" width="2240" height="1120" loading="lazy" decoding="async" alt="" aria-hidden="true" />
       <div class="uni-veil" aria-hidden="true"></div>
       <canvas id="uniCanvas" aria-hidden="true"></canvas>
       <svg id="uniSvg" viewBox="0 0 1000 640" role="group" aria-label="Constelación interactiva de las doce canciones de Ancestralia"></svg>
@@ -604,7 +614,7 @@
       <div class="rule"></div>
     </div>
     <div class="map-stage">
-      <img class="map-bg" src="assets/mapa-antiguo.jpg" alt="" />
+      <img class="map-bg" src="assets/mapa-antiguo.jpg" width="2560" height="816" loading="lazy" decoding="async" alt="" />
       <svg id="mapSvg" viewBox="0 0 1000 319" role="group" aria-label="Mapa artístico de conexiones entre Bretaña, Portugal, España, el norte de África, Italia y Cuba"></svg>
     </div>
     <p class="uni-hint">Toca un territorio en el mapa para ver las canciones que nacen de él.</p>
@@ -646,7 +656,7 @@
       <div class="rule"></div>
     </div>
     <div class="studio-grid">
-      <figure class="sg-single"><img src="assets/estudio-proceso.jpg" alt="Javier Rubio, de perfil en su estudio con los auriculares puestos, trabajando en el DAW: la pantalla de la sesión, el teclado controlador, el monitor de estudio y el equipo de mezcla" /><figcaption>El estudio: el lugar donde las raíces se convierten en sonido.</figcaption></figure>
+      <figure class="sg-single"><img src="assets/estudio-proceso.jpg" width="2112" height="1168" loading="lazy" decoding="async" alt="Javier Rubio, de perfil en su estudio con los auriculares puestos, trabajando en el DAW: la pantalla de la sesión, el teclado controlador, el monitor de estudio y el equipo de mezcla" /><figcaption>El estudio: el lugar donde las raíces se convierten en sonido.</figcaption></figure>
     </div>
     <div class="steps">
       <div class="step"><b>Las ideas musicales</b><p>Melodías y atmósferas que buscan la esencia de cada región a través de sus propios instrumentos: la guitarra, las flautas, las percusiones del mundo o el acordeón llevan la voz principal, a veces fusionando unas culturas con otras. Junto a ellos conviven el handpan, los sintetizadores y las guitarras eléctricas, que aportan el aire contemporáneo del viaje.</p></div>
@@ -660,7 +670,7 @@
 <section id="nova">
   <div class="wrap">
     <h2>El álbum completo</h2>
-    <img class="cover" src="assets/portada.jpg" alt="Portada oficial del álbum Ancestralia: medallón circular con el árbol de la vida, la doble hélice de ADN y los doce títulos alrededor" />
+    <img class="cover" src="assets/portada.jpg" width="1200" height="1203" loading="lazy" decoding="async" alt="Portada oficial del álbum Ancestralia: medallón circular con el árbol de la vida, la doble hélice de ADN y los doce títulos alrededor" />
     <p class="final-line">Todos somos consecuencia de historias anteriores. Algo permanece, y continúa transmitiéndose.</p>
     <div class="hero-cta">
       <button class="btn btn-solid" id="novaPlay" type="button">Escuchar Nova Ancestralia</button>
@@ -721,7 +731,7 @@
 <!-- ============ PLAYER ============ -->
 <div class="player" role="region" aria-label="Reproductor de Ancestralia">
   <audio id="barAudio" preload="metadata" style="display:none"></audio>
-  <img class="cover" id="pCover" src="assets/portada.jpg" alt="Portada de Ancestralia" title="Ir a la ficha de la canción" />
+  <img class="cover" id="pCover" width="1200" height="1203" src="assets/portada.jpg" alt="Portada de Ancestralia" title="Ir a la ficha de la canción" />
   <div class="now">
     <b id="pTitle">Ancestralia</b>
     <span id="pPhase">I · El origen</span>
@@ -973,7 +983,7 @@ function openSong(i, scroll){
      number and movement — without waiting for playback to start. */
   pTitle.textContent = s.title;
   pPhase.textContent = (i+1) + "/12 · " + s.phase.split("·")[1].trim();
-  var art = '<img src="assets/cabecera-'+(i+1)+'.jpg" alt="Cabecera original de «'+s.title+'»: medallón de bronce y nudos celtas con su inicial grabada en el estilo de las letras de Ancestralia" />'+
+  var art = '<img loading="lazy" decoding="async" src="assets/cabecera-'+(i+1)+'.jpg" alt="Cabecera original de «'+s.title+'»: medallón de bronce y nudos celtas con su inicial grabada en el estilo de las letras de Ancestralia" />'+
       '<div class="veil" style="background:linear-gradient(200deg, transparent 58%, rgba(6,13,12,.5))"></div>'+
       '<div class="art-frame" aria-hidden="true"></div><p class="art-cap">'+s.territory+'</p>';
   var versesHtml = s.verses
