@@ -1163,6 +1163,18 @@ function togglePlay(){
   var pr = audio.play(); if(pr && pr.catch) pr.catch(function(){});
 }
 audio.addEventListener("play", function(){ playing = true; setPlayUI(); });
+var lastCountedSrc = "";
+audio.addEventListener("play", function(){
+  /* GoatCounter: una escucha por tema. Solo cuenta cuando cambia el
+     src (tema nuevo seleccionado); reanudar tras una pausa no duplica. */
+  var srcNow = audio.currentSrc || "";
+  if(!srcNow || srcNow === lastCountedSrc) return;
+  lastCountedSrc = srcNow;
+  var slug = (SONGS[cur].src || "").split("/").pop().replace(/\.mp3$/, "");
+  if(window.goatcounter && slug){
+    window.goatcounter.count({path: "/play/" + slug, title: "Play: " + SONGS[cur].title, event: true});
+  }
+});
 audio.addEventListener("pause", function(){ playing = false; setPlayUI(); });
 audio.addEventListener("ended", function(){ playTrack((cur+1)%12, true); });
 audio.addEventListener("timeupdate", paintProgress);
@@ -1416,5 +1428,6 @@ if(!location.hash){
   });
 })();
 </script>
+<script data-goatcounter="https://inedit.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
