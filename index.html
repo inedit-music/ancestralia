@@ -1124,6 +1124,7 @@ function openPlace(idx, scroll){
    official album playlist (SONGS[].yt). Playback lives entirely
    inside the bottom bar: one native <audio> element, no reloads. */
 var playing = false, cur = 0, loadedTrack = -1;
+var started = false, welcomeFlow = false; /* started: ya ha sonado algo en esta visita; welcomeFlow: está sonando el tema de bienvenida (nº 6) lanzado desde el play de entrada */
 var pTitle=document.getElementById("pTitle"), pPhase=document.getElementById("pPhase"),
     pFill=document.getElementById("pFill"), tCur=document.getElementById("tCur"), tDur=document.getElementById("tDur"),
     pPlayIcon=document.getElementById("pPlayIcon"), eq=document.getElementById("eq"), pBar=document.getElementById("pBar");
@@ -1150,6 +1151,8 @@ function loadTrack(i){
   audio.load();
 }
 function playTrack(i, autoplay){
+  if(i !== 5) welcomeFlow = false;
+  if(autoplay) started = true;
   var s = SONGS[i];
   if(i !== loadedTrack) loadTrack(i); else cur = i;
   pTitle.textContent = s.title;
@@ -1221,7 +1224,10 @@ audio.addEventListener("play", function(){
   if(panel) panel.addEventListener("click", function(e){ if(e.target === panel) panel.hidden = true; });
 })();
 audio.addEventListener("pause", function(){ playing = false; setPlayUI(); });
-audio.addEventListener("ended", function(){ playTrack((cur+1)%12, true); });
+audio.addEventListener("ended", function(){
+  if(welcomeFlow && cur === 5){ welcomeFlow = false; playTrack(0, true); return; }
+  playTrack((cur+1)%12, true);
+});
 audio.addEventListener("timeupdate", paintProgress);
 audio.addEventListener("loadedmetadata", paintProgress);
 audio.addEventListener("error", function(){
@@ -1235,7 +1241,10 @@ applyVolume();
 document.getElementById("pPlay").addEventListener("click", togglePlay);
 document.getElementById("pPrev").addEventListener("click", function(){ var was = playing || !audio.paused; playTrack((cur+11)%12, was); });
 document.getElementById("pNext").addEventListener("click", function(){ var was = playing || !audio.paused; playTrack((cur+1)%12, was); });
-document.getElementById("heroPlay").addEventListener("click", function(){ playTrack(0, true); });
+document.getElementById("heroPlay").addEventListener("click", function(){
+  if(!started){ welcomeFlow = true; playTrack(5, true); return; }
+  if(audio.paused) audio.play(); else audio.pause();
+});
 document.getElementById("novaPlay").addEventListener("click", function(){ playTrack(11, true); });
 document.getElementById("pCover").addEventListener("click", function(){ openSong(cur, true); });
 function seekTo(clientX){
