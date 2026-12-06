@@ -1194,18 +1194,15 @@ audio.addEventListener("play", function(){
    Al tocarlo se abre un panel con dos caminos: crear un acceso
    directo (pasos guiados según la plataforma) o instalar la webapp
    (prompt nativo donde exista; en iOS, pasos guiados). Si la página
-   ya se ejecuta instalada (standalone), el botón no se muestra. */
+   ya se ejecuta instalada (standalone), el botón no se muestra.
+   Ojo: el panel vive al final del body, DESPUÉS de este script, así
+   que sus elementos se buscan al hacer clic, no al cargar. */
 (function(){
   var btn = document.getElementById("installBtn");
-  var panel = document.getElementById("installPanel");
-  if(!btn || !panel) return;
+  if(!btn) return;
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   if(standalone) return;
   btn.hidden = false;
-  var mainView = document.getElementById("installMain");
-  var stepsView = document.getElementById("installSteps");
-  var stepsTitle = document.getElementById("stepsTitle");
-  var stepsText = document.getElementById("stepsText");
   var deferred = null;
   var ua = window.navigator.userAgent || "";
   var isIOS = /iphone|ipad|ipod/i.test(ua);
@@ -1217,13 +1214,14 @@ audio.addEventListener("play", function(){
   window.addEventListener("appinstalled", function(){
     deferred = null;
     btn.hidden = true;
-    panel.hidden = true;
+    var pp = document.getElementById("installPanel");
+    if(pp) pp.hidden = true;
   });
   function showSteps(title, lines){
-    stepsTitle.textContent = title;
-    stepsText.textContent = lines.join("\n");
-    mainView.hidden = true;
-    stepsView.hidden = false;
+    document.getElementById("stepsTitle").textContent = title;
+    document.getElementById("stepsText").textContent = lines.join("\n");
+    document.getElementById("installMain").hidden = true;
+    document.getElementById("installSteps").hidden = false;
   }
   function shortcutSteps(){
     if(isIOS) return ["1. Toca el icono de compartir de Safari.", "2. Elige «Añadir a pantalla de inicio»."];
@@ -1236,24 +1234,28 @@ audio.addEventListener("play", function(){
     return ["1. Busca el icono de instalación al final de la barra de direcciones.", "2. O abre el menú del navegador y elige «Instalar Ancestralia»."];
   }
   btn.addEventListener("click", function(){
-    mainView.hidden = false;
-    stepsView.hidden = true;
+    var panel = document.getElementById("installPanel");
+    if(!panel) return;
+    document.getElementById("installMain").hidden = false;
+    document.getElementById("installSteps").hidden = true;
     panel.hidden = false;
+    panel.addEventListener("click", function(e){ if(e.target === panel) panel.hidden = true; });
   });
-  document.getElementById("scBtn").addEventListener("click", function(){ showSteps("Crear acceso directo", shortcutSteps()); });
-  document.getElementById("instBtn").addEventListener("click", function(){
-    if(deferred){
-      var d = deferred;
-      panel.hidden = true;
-      d.prompt();
-      if(d.userChoice && d.userChoice.then) d.userChoice.then(function(c){ deferred = null; if(c && c.outcome === "accepted") btn.hidden = true; }, function(){ deferred = null; });
-    } else {
-      showSteps("Instalar Ancestralia", installSteps());
+  document.addEventListener("click", function(e){
+    if(e.target && e.target.id === "scBtn") showSteps("Crear acceso directo", shortcutSteps());
+    else if(e.target && e.target.id === "installClose") document.getElementById("installPanel").hidden = true;
+    else if(e.target && e.target.id === "stepsDone") document.getElementById("installPanel").hidden = true;
+    else if(e.target && e.target.id === "instBtn"){
+      if(deferred){
+        var d = deferred;
+        document.getElementById("installPanel").hidden = true;
+        d.prompt();
+        if(d.userChoice && d.userChoice.then) d.userChoice.then(function(c){ deferred = null; if(c && c.outcome === "accepted") btn.hidden = true; }, function(){ deferred = null; });
+      } else {
+        showSteps("Instalar Ancestralia", installSteps());
+      }
     }
   });
-  document.getElementById("installClose").addEventListener("click", function(){ panel.hidden = true; });
-  document.getElementById("stepsDone").addEventListener("click", function(){ panel.hidden = true; });
-  panel.addEventListener("click", function(e){ if(e.target === panel) panel.hidden = true; });
 })();
 audio.addEventListener("pause", function(){ playing = false; setPlayUI(); });
 audio.addEventListener("ended", function(){
