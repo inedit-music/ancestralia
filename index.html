@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script>
+/* La página abre siempre arriba, con el emblema: nada de restaurar
+   la posición anterior ni de saltar a un ancla que traiga la URL
+   (p. ej. un acceso directo creado con #universo). Los enlaces
+   internos de la página siguen navegando al pulsarlos. */
+if("scrollRestoration" in history){ try{ history.scrollRestoration = "manual"; }catch(e){} }
+if(location.hash){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} }
+</script>
 <meta name="color-scheme" content="dark" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="description" content="Ancestralia, de Javier Rubio: una instalación web interactiva para recorrer, escuchar y descubrir un álbum de doce composiciones sobre raíces, migraciones y encuentros." />
@@ -1316,6 +1324,12 @@ function makeParticles(canvas, count, linkDist, react){
   function init(){
     pts = [];
     for(var i=0;i<count;i++) pts.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*0.22, vy:(Math.random()-.5)*0.22, r:Math.random()*1.6+0.4});
+    /* Adelantar la simulación: la red ya está formada y en flujo
+       desde el primer fotograma, no se compone ante el visitante. */
+    for(var s=0;s<300;s++) for(var k=0;k<pts.length;k++){ var q=pts[k];
+      q.x+=q.vx; q.y+=q.vy;
+      if(q.x<0||q.x>W) q.vx*=-1; if(q.y<0||q.y>H) q.vy*=-1;
+    }
   }
   function frame(){
     ctx.clearRect(0,0,W,H);
@@ -1327,23 +1341,29 @@ function makeParticles(canvas, count, linkDist, react){
         if(dd>0.1 && dd<120){ var f=(120-dd)/120*0.9; p.x+=ddx/dd*f; p.y+=ddy/dd*f; }
       }
       if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fillStyle="rgba(232,201,135,.55)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fillStyle="rgba(232,201,135,.65)"; ctx.fill();
     }
     for(i=0;i<pts.length;i++) for(j=i+1;j<pts.length;j++){ p=pts[i]; q=pts[j];
       dx=p.x-q.x; dy=p.y-q.y; d=dx*dx+dy*dy;
       if(d<linkDist*linkDist){ ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
-        ctx.strokeStyle="rgba(87,199,178,"+(0.14*(1-Math.sqrt(d)/linkDist))+")"; ctx.lineWidth=1; ctx.stroke(); }
+        ctx.strokeStyle="rgba(87,199,178,"+(0.20*(1-Math.sqrt(d)/linkDist))+")"; ctx.lineWidth=1; ctx.stroke(); }
     }
     if(motionOn) raf=requestAnimationFrame(frame);
   }
   resize(); init(); if(motionOn) frame();
-  window.addEventListener("resize", function(){ resize(); init(); });
+  window.addEventListener("resize", function(){
+    var r = canvas.parentElement.getBoundingClientRect();
+    /* La barra del navegador móvil al aparecer/ocultarse cambia el
+       alto: no reiniciar la red por eso, solo ajustar el lienzo. */
+    if(Math.abs(r.width-W) < 2 && Math.abs(r.height-H) < 140){ W = canvas.width = Math.floor(r.width); H = canvas.height = Math.floor(r.height); return; }
+    resize(); init();
+  });
   return { restart:function(){ if(motionOn && !raf) frame(); }, stop:function(){ if(raf) cancelAnimationFrame(raf); raf=null; ctx.clearRect(0,0,W,H); } };
 }
 var heroP = null, uniP = null;
 if(!reduced){
-  heroP = makeParticles(document.getElementById("stars"), 55, 130, true);
-  uniP = makeParticles(document.getElementById("uniCanvas"), 40, 120);
+  heroP = makeParticles(document.getElementById("stars"), 75, 150, true);
+  uniP = makeParticles(document.getElementById("uniCanvas"), 50, 135);
 }
 if(reduced){ document.body.classList.add("reduced-motion"); motionOn=false; }
 
@@ -1485,10 +1505,13 @@ if(!reduced) requestAnimationFrame(pulseLoop);
    The page opens at the top, on the hero with the emblem. */
 openSong(0, false);
 playTrack(0, false);
-if(!location.hash){
-  try{ window.scrollTo({top:0, left:0, behavior:"instant"}); }
-  catch(e){ window.scrollTo(0,0); }
-}
+function toTop(){ try{ window.scrollTo({top:0, left:0, behavior:"instant"}); }catch(e){ window.scrollTo(0,0); } }
+toTop();
+var userMoved = false;
+["touchstart","wheel","keydown","mousedown"].forEach(function(ev){
+  window.addEventListener(ev, function(){ userMoved = true; }, {passive:true, once:true});
+});
+window.addEventListener("load", function(){ if(!userMoved) toTop(); });
 })();
 </script>
 <script>
