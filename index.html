@@ -1322,8 +1322,11 @@ function makeParticles(canvas, count, linkDist, react){
     W = canvas.width = Math.floor(r.width); H = canvas.height = Math.floor(r.height);
   }
   function init(){
+    /* Densidad constante sea cual sea el tamaño: en pantallas
+       grandes hacen falta más nodos para la misma red. */
+    var n = Math.max(count, Math.min(170, Math.round(count * (W*H) / (1200*800))));
     pts = [];
-    for(var i=0;i<count;i++) pts.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*0.22, vy:(Math.random()-.5)*0.22, r:Math.random()*1.6+0.4});
+    for(var i=0;i<n;i++) pts.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*0.22, vy:(Math.random()-.5)*0.22, r:Math.random()*1.6+0.4});
     /* Adelantar la simulación: la red ya está formada y en flujo
        desde el primer fotograma, no se compone ante el visitante. */
     for(var s=0;s<300;s++) for(var k=0;k<pts.length;k++){ var q=pts[k];
